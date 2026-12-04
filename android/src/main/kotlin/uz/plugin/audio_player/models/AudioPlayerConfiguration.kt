@@ -1,6 +1,6 @@
 @file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
-package uz.plugin.audio_player
+package uz.plugin.audio_player.models
 
 import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl

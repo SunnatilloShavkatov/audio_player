@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:audio_player/src/platform_interface/audio_player_platform_interface.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-class SimpleMockAudioPlayerPlatform extends Mock with MockPlatformInterfaceMixin implements AudioPlayerPlatform {
+class SimpleMockAudioPlayerPlatform extends Mock implements AudioPlayerPlatform {
   final players = <String, SimpleMockAudioPlayerInstance>{};
 
   @override

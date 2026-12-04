@@ -15,6 +15,14 @@
 *.iws
 .idea/
 .vscode/
+.cursor/
+.windsurf/
+.zed/
+.fleet/
+.idx/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
 
 # Dart / Flutter / pub
 .dart_tool/
@@ -56,7 +64,9 @@ pubspec.lock
 **/ios/**/DerivedData/
 **/ios/**/Icon?
 **/ios/**/profile
-**/ios/**/xcuserdata
+**/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
 **/ios/.generated/
 **/ios/Flutter/App.framework
 **/ios/Flutter/Flutter.framework
@@ -71,6 +81,7 @@ pubspec.lock
 **/.symlinks/
 .build/
 .swiftpm/
+Package.resolved
 flutter_export_environment.sh
 GeneratedPluginRegistrant.*
 generated_plugin_registrant.dart

@@ -1,4 +1,4 @@
-package uz.plugin.audio_player
+package uz.plugin.audio_player.bridge
 
 import org.json.JSONArray
 import org.json.JSONObject

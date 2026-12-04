@@ -1,4 +1,4 @@
-part of 'audio_player.dart';
+part of '../audio_player.dart';
 
 class ProgressiveAudioSourceOptions {
   const new({this.androidExtractorOptions, this.darwinAssetOptions});

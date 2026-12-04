@@ -1,6 +1,6 @@
 @file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
-package uz.plugin.audio_player
+package uz.plugin.audio_player.player
 
 import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException

@@ -13,7 +13,7 @@ dependencies:
   rxdart: ^0.28.0
   audio_player:
     path: ../
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
 
 dev_dependencies:
   flutter_test:
@@ -21,7 +21,7 @@ dev_dependencies:
   patrol: ^4.12.0
   test: any
   test_api: any
-  analysis_lints: any
+  analysis_lints: ^1.2.0
 
 patrol:
   app_name: Audio Player

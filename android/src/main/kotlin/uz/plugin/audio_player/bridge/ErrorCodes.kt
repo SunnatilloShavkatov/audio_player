@@ -1,4 +1,4 @@
-package uz.plugin.audio_player
+package uz.plugin.audio_player.bridge
 
 /** The error codes Dart receives. Dart maps them onto its exceptions, so they are stable. */
 internal object ErrorCode {

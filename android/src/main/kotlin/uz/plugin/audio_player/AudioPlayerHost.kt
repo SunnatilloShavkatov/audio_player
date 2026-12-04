@@ -4,6 +4,15 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import io.flutter.Log
+import uz.plugin.audio_player.bridge.CallbackResult
+import uz.plugin.audio_player.bridge.ErrorCode
+import uz.plugin.audio_player.bridge.InvalidArgumentException
+import uz.plugin.audio_player.bridge.JsonCodec
+import uz.plugin.audio_player.bridge.PlayerCall
+import uz.plugin.audio_player.bridge.PlayerEventSink
+import uz.plugin.audio_player.bridge.PlayerResult
+import uz.plugin.audio_player.bridge.optional
+import uz.plugin.audio_player.player.AudioPlayer
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -104,8 +113,12 @@ internal class AudioPlayerHost(private val applicationContext: Context) {
     /** Runs a call on the player [playerId]. */
     fun callPlayer(playerId: String, method: String, request: String?, result: PlayerResult) {
         onMain {
+            if (!attached) {
+                result.error(ErrorCode.DETACHED, "No Flutter engine is attached", null)
+                return@onMain
+            }
             val player = players[playerId]
-            if (!attached || player == null) {
+            if (player == null) {
                 result.error(ErrorCode.GENERIC, "Platform player $playerId does not exist", null)
                 return@onMain
             }

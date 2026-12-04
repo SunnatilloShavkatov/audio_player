@@ -1,9 +1,10 @@
-package uz.plugin.audio_player
+package uz.plugin.audio_player.effects
 
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
 import io.flutter.Log
+import uz.plugin.audio_player.player.AudioPlayer
 
 /** Creates the audio effects requested by Dart for the player's audio session, and applies changes to them. */
 internal class AudioEffectsController(private val rawAudioEffects: List<Any?>) {

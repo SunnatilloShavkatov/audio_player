@@ -1,4 +1,4 @@
-part of 'audio_player.dart';
+part of '../audio_player.dart';
 
 /// The attributes that describe how an [AudioPlayer] plays audio on Android.
 ///

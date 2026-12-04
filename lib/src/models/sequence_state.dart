@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:audio_player/src/audio_player.dart';
-import 'package:audio_player/src/player_state.dart';
+import 'package:audio_player/src/models/player_state.dart';
 
 /// Encapsulates the [sequence] and [currentIndex] state and ensures
 /// consistency such that [currentIndex] is within the range of

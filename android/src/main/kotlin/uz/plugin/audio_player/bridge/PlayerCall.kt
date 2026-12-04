@@ -1,6 +1,7 @@
-package uz.plugin.audio_player
+package uz.plugin.audio_player.bridge
 
 import io.flutter.Log
+import uz.plugin.audio_player.AudioPlayerApi
 
 /** A call from Dart: the [method] and its decoded request fields, read with the `require*` functions. */
 internal class PlayerCall(val method: String, val arguments: Map<String, Any?>)

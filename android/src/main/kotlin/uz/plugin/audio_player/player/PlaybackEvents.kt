@@ -1,8 +1,9 @@
 @file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
-package uz.plugin.audio_player
+package uz.plugin.audio_player.player
 
 import androidx.media3.common.C
+import uz.plugin.audio_player.bridge.PlayerResult
 
 // Position bookkeeping, playback events sent to Dart and the replies to pending prepare and seek calls.
 

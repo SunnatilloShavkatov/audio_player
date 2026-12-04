@@ -1,6 +1,6 @@
 @file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
-package uz.plugin.audio_player
+package uz.plugin.audio_player.player
 
 import android.content.Context
 import android.media.AudioManager
@@ -17,6 +17,15 @@ import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.RenderersFactory
 import io.flutter.Log
+import uz.plugin.audio_player.bridge.PlayerCall
+import uz.plugin.audio_player.bridge.PlayerEventSink
+import uz.plugin.audio_player.bridge.PlayerResult
+import uz.plugin.audio_player.effects.AudioEffectsController
+import uz.plugin.audio_player.models.buildAudioOffloadPreferences
+import uz.plugin.audio_player.models.buildLivePlaybackSpeedControl
+import uz.plugin.audio_player.models.buildLoadControl
+import uz.plugin.audio_player.sources.AudioSourceDecoder
+import uz.plugin.audio_player.sources.IcyMetadata
 
 internal enum class ProcessingState {
     idle,

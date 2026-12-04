@@ -1,4 +1,4 @@
-part of 'audio_player.dart';
+part of '../audio_player.dart';
 
 @immutable
 class IcyInfo {

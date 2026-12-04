@@ -1,12 +1,13 @@
 @file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
-package uz.plugin.audio_player
+package uz.plugin.audio_player.player
 
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ShuffleOrder
+import uz.plugin.audio_player.bridge.PlayerResult
 
 // The playback commands that AudioPlayerMethodHandler runs on the player.
 

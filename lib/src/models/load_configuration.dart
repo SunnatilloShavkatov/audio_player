@@ -1,4 +1,4 @@
-part of 'audio_player.dart';
+part of '../audio_player.dart';
 
 /// Configuration options to use when loading audio from a source.
 class AudioLoadConfiguration {

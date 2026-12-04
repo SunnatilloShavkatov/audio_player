@@ -473,6 +473,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = uz.plugin.audioPlayerExample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRIP_STYLE = "non-global";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Profile;
@@ -631,6 +632,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = uz.plugin.audioPlayerExample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRIP_STYLE = "non-global";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;

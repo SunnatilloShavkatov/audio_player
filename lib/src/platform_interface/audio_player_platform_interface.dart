@@ -2,12 +2,10 @@
 // messages are plain data holders with static `fromMap`s.
 
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:audio_player/audio_player.dart' show AndroidEqualizer;
-import 'package:audio_player/src/platform_interface/audio_player_android.dart';
-import 'package:audio_player/src/platform_interface/audio_player_darwin.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:audio_player/src/platform_interface/native_platform_stub.dart'
+    if (dart.library.ffi) 'package:audio_player/src/platform_interface/native_platform.dart';
 
 part 'audio_player_platform_requests.dart';
 part 'audio_player_platform_sources.dart';
@@ -20,36 +18,15 @@ part 'audio_player_platform_sources.dart';
 /// will get the default implementation, while platform implementations that
 /// `implements` this interface will be broken by newly added
 /// [AudioPlayerPlatform] methods.
-abstract class AudioPlayerPlatform extends PlatformInterface {
-  /// Constructs a AudioPlayerPlatform.
-  new() : super(token: _token);
-
-  static final Object _token = Object();
-
-  static AudioPlayerPlatform _instance = _defaultPlatform();
-
-  static AudioPlayerPlatform _defaultPlatform() {
-    if (Platform.isAndroid) {
-      return AndroidAudioPlayerPlatform();
-    }
-    if (Platform.isIOS || Platform.isMacOS) {
-      return DarwinAudioPlayerPlatform();
-    }
-    return UnsupportedAudioPlayerPlatform();
-  }
+abstract class AudioPlayerPlatform {
+  /// Constructs an [AudioPlayerPlatform].
+  new();
 
   /// The default instance of [AudioPlayerPlatform] to use.
   ///
-  /// Defaults to [AndroidAudioPlayerPlatform] on Android, [DarwinAudioPlayerPlatform] on iOS and macOS, and
+  /// Defaults to `AndroidAudioPlayerPlatform` on Android, `DarwinAudioPlayerPlatform` on iOS and macOS, and
   /// [UnsupportedAudioPlayerPlatform] elsewhere.
-  static AudioPlayerPlatform get instance => _instance;
-
-  /// Platform-specific plugins should set this with their own platform-specific
-  /// class that extends [AudioPlayerPlatform] when they register themselves.
-  static set instance(AudioPlayerPlatform instance) {
-    PlatformInterface.verifyToken(instance, _token);
-    _instance = instance;
-  }
+  static AudioPlayerPlatform instance = createDefaultAudioPlayerPlatform();
 
   /// Creates a new platform player and returns a nested platform interface for
   /// communicating with that player.
@@ -72,7 +49,7 @@ abstract class AudioPlayerPlatform extends PlatformInterface {
 /// instead of reaching a native API that does not exist there.
 class UnsupportedAudioPlayerPlatform extends AudioPlayerPlatform {
   static UnsupportedError _unsupported() =>
-      UnsupportedError('audio_player supports Android, iOS and macOS only, not ${Platform.operatingSystem}.');
+      UnsupportedError('audio_player supports Android, iOS and macOS only, not ${currentOperatingSystem()}.');
 
   @override
   Future<AudioPlayerInstancePlatform> init(InitRequest request) => throw _unsupported();

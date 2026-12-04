@@ -5,19 +5,19 @@ published as `uz.plugin.audio_player`.
 
 ## Layout
 
-- `lib/src/audio_player.dart` — `AudioPlayer` + streams (RxDart); `lib/src/sources/` — `AudioSource` types;
+- `lib/src/audio_player.dart` — `AudioPlayer` + streams (RxDart); `lib/src/models/` — configuration, state,
+  metadata and error types; `lib/src/sources/` — `AudioSource` types;
   `lib/src/platform_interface/` — platform interface, `AndroidAudioPlayerPlatform` / `DarwinAudioPlayerPlatform` over a shared JSON transport (`native_audio_player_platform.dart`); `lib/src/bindings/` — generated JNI / Objective-C bindings (`*.g.dart`); `lib/src/internal/` — idle player,
   helpers (not public API). `lib/audio_player.dart` is the public barrel. There is no local proxy: request headers
   and the user agent go to the native players in the source messages.
-- Android (Media3/ExoPlayer): `android/src/main/kotlin/uz/plugin/audio_player/`. `AudioPlayer.kt` holds the state;
-  method calls, commands, ExoPlayer callbacks, playback events, sources and effects live in their own files.
-  `AudioPlayerHost.kt` routes the JNI calls to players. Android native code is Kotlin only: no `.java`
-  files, including the jnigen facade `AudioPlayerApi.kt` (Strings and callbacks only); jnigen reads the compiled
-  classes (ASM backend). Keep it through R8 in `android/consumer-rules.pro`.
+- Android (Media3/ExoPlayer): `android/src/main/kotlin/uz/plugin/audio_player/` (`AudioPlayerPlugin.kt`,
+  `AudioPlayerApi.kt`, `AudioPlayerHost.kt`, plus `bridge/`, `player/`, `sources/`, `effects/`, `models/`).
+  Android native code is Kotlin only: no `.java` files, including the jnigen facade `AudioPlayerApi.kt` (Strings and
+  callbacks only); jnigen reads the compiled classes (ASM backend). Keep it through R8 in `android/consumer-rules.pro`.
 - Keep every Swift and Kotlin file under 300 lines: split by concern (Kotlin: helper classes and `AudioPlayer.*`
   extension functions; Swift: `AudioPlayer+<Concern>.swift` extensions) instead of growing one file.
-- iOS + macOS (AVPlayer): one shared Swift set in `darwin/audio_player/Sources/audio_player/`
-  (`#if os(iOS)` / `#elseif os(macOS)`). A Swift change hits both platforms.
+- iOS + macOS (AVPlayer): one shared Swift set in `darwin/audio_player/Sources/audio_player/` split into
+  `Common/` (`Bridge/`, `Player/`, `Sources/`), `iOS/` (`#if os(iOS)`), and `macOS/` (`#if os(macOS)`). A `Common/` Swift change hits both platforms.
 - Tests: `test/` (mocktail); native players at runtime: Patrol tests in `example/patrol_test/` (`test_bundle.dart` is generated, not committed). Demo app: `example/`.
 - No method or event channels: Dart calls `AudioPlayerApi` (Android: JNI to the Java facade; iOS/macOS: Objective-C
   runtime to the Swift `@objc(AudioPlayerApi)` class). Requests and replies are JSON of the platform interface
@@ -33,11 +33,8 @@ flutter pub get && flutter analyze && flutter test
 dart format --set-exit-if-changed .                          # width 120
 ```
 
-Agents may compile Android (Gradle / `flutter build apk --debug`). The user runs the iOS/macOS builds and all
-integration tests themselves; agents must NOT run those (see Rules):
-
 ```bash
-cd example && flutter build apk --debug                      # compiles Kotlin (agents may run this)
+cd example && flutter build apk --debug                      # compiles Kotlin
 cd example && flutter build ios --simulator --no-codesign    # compiles Swift
 cd example && flutter build macos --debug                    # compiles Swift for macOS
 cd example && patrol test -d <device id>                     # Patrol e2e on the native players (emulator, simulator)
@@ -51,15 +48,8 @@ cd example && patrol test -d <device id> -t patrol_test/<file>.dart   # one file
   `CHANGELOG.md` entry; update `README.md` if usage changes.
 - Don't edit `build/`, `.dart_tool/`, `example/build/`, `*.g.dart`. Match surrounding style; no new dependencies
   without reason.
-- Android: agents may compile (`gradlew`, `flutter build apk`) when needed, e.g. for jnigen's compiled-class input.
-  Never run the app or its integration tests on an emulator.
-- Never build or run the example app or its integration tests for iOS or macOS (`flutter build ios|macos`,
-  `flutter run`, `flutter test integration_test`, `xcodebuild`, simulator launches). The user does that.
-  `.claude/settings.json` denies these commands. Edit the Swift carefully by reading it, and say it was not
-  compiled or run.
 - Before saying a change works: run `flutter analyze`, `dart format --set-exit-if-changed .` and `flutter test`. When
-  native code changed, state which platforms were not compiled or run (Android Kotlin only if not compiled), and
-  name which platforms the user should build and test.
+  native code changed, state which platforms were compiled or tested (and which were not).
 - Unit tests run on the development machine: platform-specific code checks `_isAndroid()`, which tests override with
   `AudioPlayerTestHooks.testTargetPlatform`. Don't add test-only branches to `lib/`.
 

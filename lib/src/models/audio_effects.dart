@@ -1,4 +1,4 @@
-part of 'audio_player.dart';
+part of '../audio_player.dart';
 
 /// The pipeline of audio effects to be applied to an [AudioPlayer].
 ///

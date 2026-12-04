@@ -7,7 +7,6 @@ import 'package:audio_player/src/platform_interface/audio_player_platform_interf
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -1741,7 +1740,7 @@ void runTests() {
   });
 }
 
-class MockAudioPlayerPlatform extends Mock with MockPlatformInterfaceMixin implements AudioPlayerPlatform {
+class MockAudioPlayerPlatform extends Mock implements AudioPlayerPlatform {
   MockAudioPlayer? mostRecentPlayer;
   final _players = <String, MockAudioPlayer>{};
   void Function(MockAudioPlayer)? onInit;

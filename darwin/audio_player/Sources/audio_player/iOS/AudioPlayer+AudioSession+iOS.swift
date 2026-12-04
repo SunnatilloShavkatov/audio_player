@@ -1,10 +1,10 @@
+#if os(iOS)
 import AVFoundation
 
 // The iOS audio session: activation before playing, interruptions and route changes.
 extension AudioPlayer {
     /// Prepares the shared audio session for playback. Returns false if the system refuses to activate it.
     func activateAudioSession() -> Bool {
-        #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         do {
             // The ambient categories can't play in the background or with the silent switch on. Any other category
@@ -16,12 +16,10 @@ extension AudioPlayer {
         } catch {
             return false
         }
-        #endif
         return true
     }
 
     func observeAudioSession() {
-        #if os(iOS)
         let center = NotificationCenter.default
         let session = AVAudioSession.sharedInstance()
         audioSessionObservers = [
@@ -32,10 +30,8 @@ extension AudioPlayer {
                 self?.audioSessionRouteChanged(notification)
             },
         ]
-        #endif
     }
 
-    #if os(iOS)
     private func audioSessionInterrupted(_ notification: Notification) {
         guard let info = notification.userInfo,
               let rawType = info[AVAudioSessionInterruptionTypeKey] as? UInt,
@@ -89,5 +85,5 @@ extension AudioPlayer {
         updatePosition()
         dataEvents.sendEvent(["playing": true])
     }
-    #endif
 }
+#endif

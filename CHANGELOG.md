@@ -1,3 +1,19 @@
+## 1.3.0
+
+### Fixed
+
+* **Android:** `AudioPlayerHost.callPlayer` now returns the `detached` error code (instead of `error`) when the
+  calling engine is no longer attached, matching `call` and iOS/macOS.
+
+### Changed
+
+* Removed the `plugin_platform_interface` dependency; `AudioPlayerPlatform` is now a plain abstract class using a
+  conditional `dart.library.ffi` import for native platform selection.
+* Reorganized `lib/src/` (`models/`), Darwin Swift (`Common/{Bridge,Player,Sources}/`, `iOS/`, `macOS/`), and Android
+  Kotlin (`bridge/`, `player/`, `sources/`, `effects/`, `models/`) sources into role-based folders.
+* **iOS/macOS:** Set `STRIP_STYLE = "non-global"` on the example app `Profile` and `Release` targets so `@ffi.Native`
+  trampoline symbols are preserved in release builds.
+
 ## 1.2.0
 
 ### Fixed

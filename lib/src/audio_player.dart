@@ -2,25 +2,25 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:audio_player/src/models/player_exception.dart';
+import 'package:audio_player/src/models/player_state.dart';
+import 'package:audio_player/src/models/sequence_state.dart';
+import 'package:audio_player/src/models/shuffle_order.dart';
 import 'package:audio_player/src/platform_interface/audio_player_platform_interface.dart';
-import 'package:audio_player/src/player_exception.dart';
-import 'package:audio_player/src/player_state.dart';
-import 'package:audio_player/src/sequence_state.dart';
-import 'package:audio_player/src/shuffle_order.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:synchronized/synchronized.dart';
 
-part 'audio_attributes.dart';
-part 'audio_effects.dart';
 part 'internal/idle_audio_player.dart';
 part 'internal/test_hooks.dart';
 part 'internal/utils.dart';
-part 'load_configuration.dart';
-part 'metadata.dart';
-part 'platform_options.dart';
+part 'models/audio_attributes.dart';
+part 'models/audio_effects.dart';
+part 'models/load_configuration.dart';
+part 'models/metadata.dart';
+part 'models/platform_options.dart';
 part 'sources/audio_source.dart';
 part 'sources/composite_audio_source.dart';
 

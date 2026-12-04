@@ -1,4 +1,4 @@
-package uz.plugin.audio_player
+package uz.plugin.audio_player.bridge
 
 /** A request field is missing, null, or has the wrong type. The handler reports it as `invalid_argument`. */
 internal class InvalidArgumentException(val key: String) :
