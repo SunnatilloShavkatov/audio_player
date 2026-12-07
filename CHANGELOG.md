@@ -1,3 +1,18 @@
+## 1.4.0
+
+### Changed
+
+* Assets (`AudioSource.asset`, `setAsset`, `asset:///` URIs) now play straight from the app bundle: Android reads
+  `flutter_assets/<key>` from the APK through Media3, iOS/macOS open the bundled file with `AVURLAsset`. They are no
+  longer copied into a temporary cache directory first, so loading an asset no longer reads it into Dart memory or
+  writes it to disk. The platform now receives the `asset:///` URI unchanged.
+* Removed the `path_provider` dependency.
+
+### Deprecated
+
+* `AudioPlayer.clearAssetCache()` does nothing now and will be removed. Files that earlier versions cached under the
+  temporary directory (`audio_player_cache/`) are left for the OS to clear.
+
 ## 1.3.0
 
 ### Fixed

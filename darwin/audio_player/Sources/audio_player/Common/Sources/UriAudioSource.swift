@@ -28,7 +28,9 @@ final class UriAudioSource: IndexedAudioSource {
         }
 
         let asset: AVURLAsset
-        if uri.hasPrefix("file://") {
+        if let assetURL = FlutterAssets.fileURL(forAssetUri: uri) {
+            asset = AVURLAsset(url: assetURL, options: assetOptions)
+        } else if uri.hasPrefix("file://") {
             let path = String((uri.removingPercentEncoding ?? uri).dropFirst("file://".count))
             asset = AVURLAsset(url: URL(fileURLWithPath: path), options: assetOptions)
         } else {

@@ -67,9 +67,6 @@ abstract class AudioSource {
     player._registerAudioSource(this);
   }
 
-  @mustCallSuper
-  Future<void> _onLoad() async {}
-
   String? get _userAgent => _player?._userAgent;
 
   void _shuffle({int? initialIndex});
@@ -120,49 +117,9 @@ abstract class UriAudioSource extends IndexedAudioSource {
 
   final Uri uri;
   final Map<String, String>? headers;
-  Uri? _overrideUri;
-
-  /// If [uri] points to an asset, this gives us [_overrideUri] which is the URI
-  /// of the copied asset on the filesystem, otherwise it gives us the original
-  /// [uri].
-  Uri get _effectiveUri => _overrideUri ?? uri;
 
   Map<String, String>? get _mergedHeaders =>
       headers == null && _userAgent == null ? null : {...?headers, 'User-Agent': ?_userAgent};
-
-  @override
-  Future<void> _onLoad() async {
-    await super._onLoad();
-    if (uri.scheme == 'asset') {
-      _overrideUri = await _loadAsset(uri.pathSegments.join('/'));
-    }
-  }
-
-  /// Extracts the asset into a cache file, which is what the platform player
-  /// plays.
-  Future<Uri> _loadAsset(String assetPath) async {
-    final file = await _getCacheFile(assetPath);
-    if (!file.existsSync()) {
-      // Write to a unique temporary file and rename it into place, so that an
-      // interrupted write or a concurrent load never exposes a partial file.
-      final tempFile = File('${file.path}.${_generateUuidV4()}.tmp');
-      try {
-        await tempFile.create(recursive: true);
-        await tempFile.writeAsBytes((await rootBundle.load(assetPath)).buffer.asUint8List(), flush: true);
-        await tempFile.rename(file.path);
-      } catch (e) {
-        if (tempFile.existsSync()) {
-          await tempFile.delete();
-        }
-        rethrow;
-      }
-    }
-    return Uri.file(file.path);
-  }
-
-  /// Gets the cache file for an asset with the proper extension
-  Future<File> _getCacheFile(String assetPath) async =>
-      File(_joinPath([(await _getCacheDir()).path, 'assets', ...Uri.parse(assetPath).pathSegments]));
 }
 
 /// An [AudioSource] representing a regular media file such as an MP3 or M4A
@@ -182,7 +139,7 @@ class ProgressiveAudioSource extends UriAudioSource {
   @override
   AudioSourceMessage _toMessage() => ProgressiveAudioSourceMessage(
     id: _id,
-    uri: _effectiveUri.toString(),
+    uri: uri.toString(),
     headers: _mergedHeaders,
     tag: tag,
     options: options?._toMessage(),
@@ -204,7 +161,7 @@ class DashAudioSource extends UriAudioSource {
 
   @override
   AudioSourceMessage _toMessage() =>
-      DashAudioSourceMessage(id: _id, uri: _effectiveUri.toString(), headers: _mergedHeaders, tag: tag);
+      DashAudioSourceMessage(id: _id, uri: uri.toString(), headers: _mergedHeaders, tag: tag);
 }
 
 /// An [AudioSource] representing an HLS stream. The following URI schemes are
@@ -222,7 +179,7 @@ class HlsAudioSource extends UriAudioSource {
 
   @override
   AudioSourceMessage _toMessage() =>
-      HlsAudioSourceMessage(id: _id, uri: _effectiveUri.toString(), headers: _mergedHeaders, tag: tag);
+      HlsAudioSourceMessage(id: _id, uri: uri.toString(), headers: _mergedHeaders, tag: tag);
 }
 
 /// An [AudioSource] for a period of silence.

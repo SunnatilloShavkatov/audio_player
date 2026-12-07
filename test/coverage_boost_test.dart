@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:audio_player/audio_player.dart';
@@ -80,31 +79,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = _CustomHttpOverrides();
   AudioPlayerPlatform.instance = SimpleMockAudioPlayerPlatform();
-
-  const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
-  late Directory mockTempDir;
-
-  setUp(() async {
-    mockTempDir = await Directory.systemTemp.createTemp('audio_player_test_temp_');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(pathProviderChannel, (
-      MethodCall methodCall,
-    ) async {
-      if (methodCall.method == 'getTemporaryDirectory') {
-        return mockTempDir.path;
-      }
-      return null;
-    });
-  });
-
-  tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      pathProviderChannel,
-      null,
-    );
-    if (mockTempDir.existsSync()) {
-      mockTempDir.deleteSync(recursive: true);
-    }
-  });
 
   group('Coverage Boost Tests', () {
     test('audio effects in idle state', () async {
@@ -310,23 +284,9 @@ void main() {
       await player.dispose();
     });
 
-    test('AudioPlayer clearAssetCache and getCacheDir', () async {
-      final cacheDir = Directory('${mockTempDir.path}/audio_player_cache');
-      await cacheDir.create(recursive: true);
-      final dummyFile = File('${cacheDir.path}/temp.txt');
-      await dummyFile.writeAsString('hello');
-      expect(dummyFile.existsSync(), isTrue);
-
-      await AudioPlayer.clearAssetCache();
-      expect(dummyFile.existsSync(), isFalse);
-    });
-
-    test('AudioPlayer clearAssetCache does nothing before anything was cached', () async {
-      final cacheDir = Directory('${mockTempDir.path}/audio_player_cache');
-      if (cacheDir.existsSync()) {
-        await cacheDir.delete(recursive: true);
-      }
-
+    test('AudioPlayer clearAssetCache completes and does nothing', () async {
+      // Still covered while it exists, until the deprecated no-op is removed.
+      // ignore: deprecated_member_use_from_same_package
       await expectLater(AudioPlayer.clearAssetCache(), completes);
     });
 
@@ -356,49 +316,22 @@ void main() {
       await player.dispose();
     });
 
-    /// Loads the asset `assets/test.mp3` while the temporary directory is
-    /// reported as [tempDirPath], and checks that it is extracted into the
-    /// cache directory under `mockTempDir` and that the platform gets that
-    /// file's URI.
-    Future<void> expectAssetExtractedToCache(String tempDirPath) async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-        pathProviderChannel,
-        (methodCall) async => methodCall.method == 'getTemporaryDirectory' ? tempDirPath : null,
-      );
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMessageHandler('flutter/assets', (
-        ByteData? message,
-      ) async {
-        final key = utf8.decode(message!.buffer.asUint8List());
-        if (key == 'assets/test.mp3') {
-          return ByteData.view(Uint8List.fromList(utf8.encode('AssetAudioData')).buffer);
-        }
-        return null;
-      });
-
+    test('asset URIs are sent to the platform unchanged, without reading the asset bundle', () async {
       final platform = AudioPlayerPlatform.instance as SimpleMockAudioPlayerPlatform;
       final player = AudioPlayer();
-      final source = AudioSource.asset('assets/test.mp3');
-      await player.setAudioSource(source);
+      await player.setAudioSources([
+        AudioSource.asset('assets/test.mp3'),
+        AudioSource.asset('audio/a b.mp3', package: 'bar'),
+      ]);
 
-      expect(player.sequence.length, equals(1));
-      final cacheFile = File('${mockTempDir.path}/audio_player_cache/assets/assets/test.mp3');
-      expect(cacheFile.readAsStringSync(), equals('AssetAudioData'));
       final playlist =
           platform.players.values.last.lastLoadRequest!.audioSourceMessage as ConcatenatingAudioSourceMessage;
-      expect((playlist.children.single as UriAudioSourceMessage).uri, equals(Uri.file(cacheFile.path).toString()));
+      expect(
+        playlist.children.map((child) => (child as UriAudioSourceMessage).uri),
+        equals(['asset:///assets/test.mp3', Uri.parse('asset:///packages/bar/audio/a b.mp3').toString()]),
+      );
 
-      await AudioPlayer.clearAssetCache();
       await player.dispose();
-
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMessageHandler('flutter/assets', null);
-    }
-
-    test('asset loading extraction to cache file', () async {
-      await expectAssetExtractedToCache(mockTempDir.path);
-    });
-
-    test('asset cache path does not double a trailing separator of the temporary directory', () async {
-      await expectAssetExtractedToCache('${mockTempDir.path}/');
     });
 
     test('request headers and user agent are sent to the platform with the original URL', () async {

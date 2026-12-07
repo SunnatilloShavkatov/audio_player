@@ -18,6 +18,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.source.SilenceMediaSource
 import androidx.media3.extractor.DefaultExtractorsFactory
+import io.flutter.FlutterInjector
 import uz.plugin.audio_player.models.castToStringMap
 import uz.plugin.audio_player.models.getLong
 import uz.plugin.audio_player.models.mapGet
@@ -71,14 +72,14 @@ internal class AudioSourceDecoder(private val context: Context) {
                 buildExtractorsFactory(mapGet(map, "options")),
             ).createMediaSource(
                 MediaItem.Builder()
-                    .setUri(Uri.parse(map["uri"] as String))
+                    .setUri(resolveUri(map["uri"] as String))
                     .setTag(id)
                     .build(),
             )
             "dash" -> DashMediaSource.Factory(buildDataSourceFactory(mapGet(map, "headers")))
                 .createMediaSource(
                     MediaItem.Builder()
-                        .setUri(Uri.parse(map["uri"] as String))
+                        .setUri(resolveUri(map["uri"] as String))
                         .setMimeType(MimeTypes.APPLICATION_MPD)
                         .setTag(id)
                         .build(),
@@ -86,7 +87,7 @@ internal class AudioSourceDecoder(private val context: Context) {
             "hls" -> HlsMediaSource.Factory(buildDataSourceFactory(mapGet(map, "headers")))
                 .createMediaSource(
                     MediaItem.Builder()
-                        .setUri(Uri.parse(map["uri"] as String))
+                        .setUri(resolveUri(map["uri"] as String))
                         .setMimeType(MimeTypes.APPLICATION_M3U8)
                         .build(),
                 )
@@ -100,6 +101,18 @@ internal class AudioSourceDecoder(private val context: Context) {
                 .build()
             else -> throw IllegalArgumentException("Unknown AudioSource type: $type")
         }
+    }
+
+    /**
+     * Maps an `asset:///<key>` URI from Dart to the asset's place in the APK (`asset:///flutter_assets/<key>`), which
+     * Media3's `DefaultDataSource` reads directly. Other URIs are returned unchanged.
+     */
+    private fun resolveUri(uri: String): Uri {
+        val parsed = Uri.parse(uri)
+        if (parsed.scheme != "asset") return parsed
+        val key = parsed.path.orEmpty().removePrefix("/")
+        val assetPath = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(key)
+        return Uri.Builder().scheme("asset").path("/$assetPath").build()
     }
 
     private fun buildExtractorsFactory(options: Map<*, *>?): DefaultExtractorsFactory =

@@ -30,14 +30,6 @@ class _PlaylistAudioSource extends AudioSource {
   }
 
   @override
-  Future<void> _onLoad() async {
-    await super._onLoad();
-    for (final source in children) {
-      await source._onLoad();
-    }
-  }
-
-  @override
   void _shuffle({int? initialIndex}) {
     int? localInitialIndex;
     // si = index in [sequence]
@@ -66,9 +58,6 @@ class _PlaylistAudioSource extends AudioSource {
       final loadNumber = player._loadNumber;
       audioSource._onAttach(player);
       await player._broadcastSequence();
-      if (player._active) {
-        await audioSource._onLoad();
-      }
       await player._sendEdit(
         loadNumber,
         (platform) => platform.concatenatingInsertAll(
@@ -92,9 +81,6 @@ class _PlaylistAudioSource extends AudioSource {
       final loadNumber = player._loadNumber;
       audioSource._onAttach(player);
       await player._broadcastSequence();
-      if (player._active) {
-        await audioSource._onLoad();
-      }
       await player._sendEdit(
         loadNumber,
         (platform) => platform.concatenatingInsertAll(
@@ -121,11 +107,6 @@ class _PlaylistAudioSource extends AudioSource {
         child._onAttach(player);
       }
       await player._broadcastSequence();
-      if (player._active) {
-        for (final child in children) {
-          await child._onLoad();
-        }
-      }
       await player._sendEdit(
         loadNumber,
         (platform) => platform.concatenatingInsertAll(
@@ -151,11 +132,6 @@ class _PlaylistAudioSource extends AudioSource {
         child._onAttach(player);
       }
       await player._broadcastSequence();
-      if (player._active) {
-        for (final child in children) {
-          await child._onLoad();
-        }
-      }
       await player._sendEdit(
         loadNumber,
         (platform) => platform.concatenatingInsertAll(
@@ -278,11 +254,6 @@ class _PlaylistAudioSource extends AudioSource {
         child._onAttach(player);
       }
       await player._broadcastSequence();
-      if (player._active) {
-        for (final child in children) {
-          await child._onLoad();
-        }
-      }
     }
   });
 
@@ -335,12 +306,6 @@ class ClippingAudioSource extends IndexedAudioSource {
   void _onAttach(AudioPlayer player) {
     super._onAttach(player);
     child._onAttach(player);
-  }
-
-  @override
-  Future<void> _onLoad() async {
-    await super._onLoad();
-    await child._onLoad();
   }
 
   @override

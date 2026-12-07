@@ -9,7 +9,6 @@ import 'package:audio_player/src/models/shuffle_order.dart';
 import 'package:audio_player/src/platform_interface/audio_player_platform_interface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:synchronized/synchronized.dart';
 
@@ -65,7 +64,7 @@ AudioPlayerPlatform get _pluginPlatform {
 /// ```
 ///
 /// You must call [stop] or [dispose] to release the resources used by this
-/// player, including any temporary files created to cache assets.
+/// player.
 class AudioPlayer {
   /// Creates an [AudioPlayer].
   ///
@@ -958,10 +957,6 @@ class AudioPlayer {
     }
 
     try {
-      if (_active) {
-        await source._onLoad();
-        checkInterruption();
-      }
       // Only a new playlist is shuffled. Starting the platform player again
       // (after stop or completion) keeps the order the listener has seen.
       if (pluginLoadRequest != null) {
@@ -1948,18 +1943,10 @@ class AudioPlayer {
     }
   }
 
-  /// Clears the plugin's internal asset cache directory. Call this when the
-  /// app's assets have changed to force assets to be re-fetched from the asset
-  /// bundle.
-  static Future<void> clearAssetCache() async {
-    final cacheDir = await _getCacheDir();
-    if (!cacheDir.existsSync()) {
-      return;
-    }
-    await for (final file in cacheDir.list()) {
-      await file.delete(recursive: true);
-    }
-  }
+  /// Does nothing. Assets are played straight from the app bundle, so there
+  /// is no asset cache to clear.
+  @Deprecated('Assets are no longer cached; this does nothing. Remove the call.')
+  static Future<void> clearAssetCache() async {}
 
   /// The [PlayerException.code] of an error that has no numeric code.
   static const _unknownErrorCode = 9999999;

@@ -19,6 +19,15 @@ class MyApp extends StatefulWidget {
 class MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late AudioPlayer _player;
   static final _playlist = [
+    // Played straight from the app bundle (no network, no cache file).
+    AudioSource.asset(
+      'assets/audio/tone.wav',
+      tag: AudioMetadata(
+        album: 'Bundled asset',
+        title: 'Tone (3 seconds)',
+        artwork: 'https://media.wnyc.org/i/1400/1400/l/80/1/ScienceFriday_WNYCStudios_1400.jpg',
+      ),
+    ),
     ClippingAudioSource(
       start: const Duration(seconds: 60),
       end: const Duration(seconds: 90),
