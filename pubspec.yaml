@@ -17,11 +17,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  rxdart: '>=0.28.0 <0.29.0'
-  synchronized: ^3.6.1+1
   ffi: ^2.2.0
   jni: ^1.2.1
+  rxdart: ^0.28.0
   objective_c: ^9.6.4
+  synchronized: ^3.6.1+2
 
 dev_dependencies:
   flutter_test:
