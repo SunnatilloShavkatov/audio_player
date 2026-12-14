@@ -21,13 +21,13 @@ dependencies:
   jni: ^1.2.1
   rxdart: ^0.28.0
   objective_c: ^9.6.4
-  synchronized: ^3.6.1+2
+  synchronized: ^3.6.1+3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
-  analysis_lints: ^1.2.0
+  analysis_lints: ^1.2.1
   ffigen: ^23.0.0
   jnigen: ^1.1.1
 
