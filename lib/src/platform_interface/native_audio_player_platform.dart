@@ -163,6 +163,16 @@ class NativeAudioPlayerPlatform extends AudioPlayerPlatform {
     transport.detachAll();
     return DisposeAllPlayersResponse.fromMap(reply);
   }
+
+  @override
+  Future<void> cacheAudio(CacheAudioRequest request) async {
+    await transport.invoke(null, 'cacheAudio', request.toMap());
+  }
+
+  @override
+  Future<void> clearAudioCache() async {
+    await transport.invoke(null, 'clearAudioCache', <dynamic, dynamic>{});
+  }
 }
 
 /// An [AudioPlayerInstancePlatform] over a [NativeAudioPlayerTransport].

@@ -248,8 +248,11 @@ abstract class UriAudioSourceMessage extends IndexedAudioSourceMessage {
 /// Information about a progressive audio source to be communicated with the
 /// platform implementation.
 class ProgressiveAudioSourceMessage extends UriAudioSourceMessage {
-  new({required super.id, required super.uri, super.headers, super.tag, this.options});
+  new({required super.id, required super.uri, super.headers, super.tag, this.options, this.cacheMaxAge});
   final ProgressiveAudioSourceOptionsMessage? options;
+
+  /// Non-null: play from the native cache, re-downloading a file older than this.
+  final Duration? cacheMaxAge;
 
   @override
   Map<dynamic, dynamic> toMap() => <dynamic, dynamic>{
@@ -258,6 +261,7 @@ class ProgressiveAudioSourceMessage extends UriAudioSourceMessage {
     'uri': uri,
     'headers': headers,
     'options': options?.toMap(),
+    'cacheMaxAgeMs': cacheMaxAge?.inMilliseconds,
   };
 }
 

@@ -1,3 +1,15 @@
+## 1.5.0
+
+### Added
+
+* Native audio cache. `AudioCache.preload(uri)` downloads a remote file into the app's cache directory (Android
+  `Context.cacheDir`, iOS/macOS `Caches`, folder `audio_player_url_cache/`); `AudioSource.uri(uri, cache: true)`,
+  `ProgressiveAudioSource(cache: true)` and `setUrl(url, cache: true)` then play that file instead of the network.
+  Without a fresh file the source streams the network and downloads the file in the background for next time. A file
+  older than `AudioCache.maxAge` (7 days by default) is downloaded again and replaces the old one.
+  `AudioCache.clear()` deletes the cache. New plugin-level calls `cacheAudio` / `clearAudioCache`; progressive
+  source messages carry `cacheMaxAgeMs`.
+
 ## 1.4.0
 
 ### Changed

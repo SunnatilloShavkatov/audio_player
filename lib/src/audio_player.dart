@@ -20,6 +20,7 @@ part 'models/audio_effects.dart';
 part 'models/load_configuration.dart';
 part 'models/metadata.dart';
 part 'models/platform_options.dart';
+part 'sources/audio_cache.dart';
 part 'sources/audio_source.dart';
 part 'sources/composite_audio_source.dart';
 
@@ -722,8 +723,9 @@ class AudioPlayer {
     Duration? initialPosition,
     bool preload = true,
     Object? tag,
+    bool cache = false,
   }) => setAudioSource(
-    AudioSource.uri(Uri.parse(url), headers: headers, tag: tag),
+    AudioSource.uri(Uri.parse(url), headers: headers, tag: tag, cache: cache),
     initialPosition: initialPosition,
     preload: preload,
   );

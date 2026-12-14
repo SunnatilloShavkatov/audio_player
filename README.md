@@ -45,7 +45,7 @@ Or add it to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  audio_player: ^1.4.0
+  audio_player: ^1.5.0
 ```
 
 ---
@@ -175,6 +175,22 @@ await player.setClip(
 );
 player.play();
 ```
+
+### Caching Remote Audio
+
+Download a URL ahead of time (e.g. before opening a screen) so it starts instantly from disk. The file is kept in
+the app's native cache directory and downloaded again after `AudioCache.maxAge` (7 days by default):
+
+```dart
+final uri = Uri.parse('https://example.com/sound.mp3');
+await AudioCache.preload(uri);
+
+// Plays the cached file; without one it streams and caches the file for next time.
+await player.setAudioSource(AudioSource.uri(uri, cache: true));
+player.play();
+```
+
+`AudioCache.clear()` deletes every cached file.
 
 ---
 

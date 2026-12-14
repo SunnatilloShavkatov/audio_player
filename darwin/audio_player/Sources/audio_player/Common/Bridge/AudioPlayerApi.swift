@@ -245,7 +245,7 @@ final class EngineScope {
         }
     }
 
-    func handleMain(_ method: String, _ request: [String: Any], _ result: NativeResult) {
+    func handleMain(_ method: String, _ request: [String: Any], _ result: @escaping NativeResult) {
         let empty = [String: Any]()
         switch method {
         case "init":
@@ -280,6 +280,10 @@ final class EngineScope {
                 disposeAll(calledFromDeinit: false)
             }
             result(empty)
+        case "cacheAudio", "clearAudioCache":
+            AudioUrlCache.shared.handle(method, request) { [weak self] reply in
+                if self?.attached == true { result(reply) }
+            }
         default:
             result(NativeError(code: "unimplemented", message: "Unknown method \(method)", details: nil))
         }

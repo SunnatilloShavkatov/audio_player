@@ -43,6 +43,16 @@ abstract class AudioPlayerPlatform {
   Future<DisposeAllPlayersResponse> disposeAllPlayers(DisposeAllPlayersRequest request) {
     throw UnimplementedError('disposeAllPlayers() has not been implemented.');
   }
+
+  /// Downloads a remote audio file into the native cache, unless a fresh copy is already there.
+  Future<void> cacheAudio(CacheAudioRequest request) {
+    throw UnimplementedError('cacheAudio() has not been implemented.');
+  }
+
+  /// Deletes every file in the native audio cache.
+  Future<void> clearAudioCache() {
+    throw UnimplementedError('clearAudioCache() has not been implemented.');
+  }
 }
 
 /// The platform of an OS without native players (Windows, Linux): every call fails with an [UnsupportedError]
@@ -59,6 +69,12 @@ class UnsupportedAudioPlayerPlatform extends AudioPlayerPlatform {
 
   @override
   Future<DisposeAllPlayersResponse> disposeAllPlayers(DisposeAllPlayersRequest request) => throw _unsupported();
+
+  @override
+  Future<void> cacheAudio(CacheAudioRequest request) => throw _unsupported();
+
+  @override
+  Future<void> clearAudioCache() => throw _unsupported();
 }
 
 /// A nested platform interface for communicating with a particular player

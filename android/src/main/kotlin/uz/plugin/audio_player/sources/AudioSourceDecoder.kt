@@ -72,7 +72,7 @@ internal class AudioSourceDecoder(private val context: Context) {
                 buildExtractorsFactory(mapGet(map, "options")),
             ).createMediaSource(
                 MediaItem.Builder()
-                    .setUri(resolveUri(map["uri"] as String))
+                    .setUri(resolveProgressiveUri(map))
                     .setTag(id)
                     .build(),
             )
@@ -113,6 +113,13 @@ internal class AudioSourceDecoder(private val context: Context) {
         val key = parsed.path.orEmpty().removePrefix("/")
         val assetPath = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(key)
         return Uri.Builder().scheme("asset").path("/$assetPath").build()
+    }
+
+    /** A progressive source with `cacheMaxAgeMs` plays the fresh cached file when [AudioUrlCache] has one. */
+    private fun resolveProgressiveUri(map: Map<*, *>): Uri {
+        val uri = map["uri"] as String
+        val maxAgeMs = getLong(map["cacheMaxAgeMs"]) ?: return resolveUri(uri)
+        return AudioUrlCache.resolve(context, uri, castToStringMap(mapGet(map, "headers")), maxAgeMs)
     }
 
     private fun buildExtractorsFactory(options: Map<*, *>?): DefaultExtractorsFactory =

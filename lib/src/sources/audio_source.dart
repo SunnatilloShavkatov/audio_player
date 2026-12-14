@@ -25,7 +25,11 @@ abstract class AudioSource {
   /// The [tag] is for associating your app's own data with each audio source,
   /// e.g. title, cover art, a primary key for your DB. Such data can be
   /// conveniently retrieved from the tag while rendering the UI.
-  static UriAudioSource uri(Uri uri, {Map<String, String>? headers, Object? tag}) {
+  ///
+  /// With [cache], a progressive (non DASH/HLS) http(s) source plays from the native [AudioCache]: the cached file
+  /// when one younger than [AudioCache.maxAge] exists, otherwise the network while the file is downloaded for next
+  /// time.
+  static UriAudioSource uri(Uri uri, {Map<String, String>? headers, Object? tag, bool cache = false}) {
     bool hasExtension(Uri uri, String extension) =>
         uri.path.toLowerCase().endsWith('.$extension') || uri.fragment.toLowerCase().endsWith('.$extension');
     if (hasExtension(uri, 'mpd')) {
@@ -33,7 +37,7 @@ abstract class AudioSource {
     } else if (hasExtension(uri, 'm3u8')) {
       return HlsAudioSource(uri, headers: headers, tag: tag);
     } else {
-      return ProgressiveAudioSource(uri, headers: headers, tag: tag);
+      return ProgressiveAudioSource(uri, headers: headers, tag: tag, cache: cache);
     }
   }
 
@@ -132,9 +136,12 @@ abstract class UriAudioSource extends IndexedAudioSource {
 ///
 /// The supplied [headers] are sent with the HTTP(S) request.
 class ProgressiveAudioSource extends UriAudioSource {
-  new(super.uri, {super.headers, super.tag, super.duration, this.options});
+  new(super.uri, {super.headers, super.tag, super.duration, this.options, this.cache = false});
 
   final ProgressiveAudioSourceOptions? options;
+
+  /// Plays from the native [AudioCache] (see [AudioSource.uri]).
+  final bool cache;
 
   @override
   AudioSourceMessage _toMessage() => ProgressiveAudioSourceMessage(
@@ -143,6 +150,7 @@ class ProgressiveAudioSource extends UriAudioSource {
     headers: _mergedHeaders,
     tag: tag,
     options: options?._toMessage(),
+    cacheMaxAge: cache ? AudioCache.maxAge : null,
   );
 }
 

@@ -16,7 +16,12 @@ extension AudioPlayer {
         case "progressive", "dash", "hls":
             guard let uri = data["uri"] as? String else { throw PlayerError.invalidSource }
             let headers = (data["headers"] as? [String: Any])?.compactMapValues { $0 as? String }
-            return UriAudioSource(id: id, uri: uri, loadControl: loadControl, headers: headers, options: data["options"] as? [String: Any])
+            // A progressive source with `cacheMaxAgeMs` plays the fresh cached file when AudioUrlCache has one.
+            var resolved = uri
+            if type == "progressive", let maxAge = (data["cacheMaxAgeMs"] as? NSNumber)?.int64Value {
+                resolved = AudioUrlCache.shared.resolve(uri, headers: headers, maxAgeMs: maxAge)
+            }
+            return UriAudioSource(id: id, uri: resolved, loadControl: loadControl, headers: headers, options: data["options"] as? [String: Any])
         case "concatenating":
             return ConcatenatingAudioSource(
                 id: id,

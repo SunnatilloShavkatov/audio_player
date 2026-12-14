@@ -189,6 +189,22 @@ class DisposeAllPlayersRequest {
   Map<dynamic, dynamic> toMap() => <dynamic, dynamic>{};
 }
 
+/// Information communicated to the platform implementation when caching a remote audio file.
+class CacheAudioRequest {
+  new({required this.uri, required this.maxAge, this.headers});
+  final String uri;
+  final Map<String, String>? headers;
+
+  /// A cached file older than this is downloaded again.
+  final Duration maxAge;
+
+  Map<dynamic, dynamic> toMap() => <dynamic, dynamic>{
+    'uri': uri,
+    'headers': headers,
+    'maxAgeMs': maxAge.inMilliseconds,
+  };
+}
+
 /// Information returned by the platform implementation after disposing of all
 /// player instances.
 class DisposeAllPlayersResponse {

@@ -12,7 +12,10 @@ import uz.plugin.audio_player.bridge.PlayerCall
 import uz.plugin.audio_player.bridge.PlayerEventSink
 import uz.plugin.audio_player.bridge.PlayerResult
 import uz.plugin.audio_player.bridge.optional
+import uz.plugin.audio_player.bridge.optionalLong
+import uz.plugin.audio_player.models.castToStringMap
 import uz.plugin.audio_player.player.AudioPlayer
+import uz.plugin.audio_player.sources.AudioUrlCache
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -149,7 +152,30 @@ internal class AudioPlayerHost(private val applicationContext: Context) {
                 if (listenerId == null) dispose(calledFromDeinit = false) else disposeOwnedBy(listenerId, false)
                 result.success(emptyMap<String, Any?>())
             }
+            "cacheAudio" -> cacheAudio(call, result)
+            "clearAudioCache" -> {
+                AudioUrlCache.clear(applicationContext)
+                result.success(emptyMap<String, Any?>())
+            }
             else -> result.error(ErrorCode.UNIMPLEMENTED, "Unknown method ${call.method}", null)
+        }
+    }
+
+    private fun cacheAudio(call: PlayerCall, result: PlayerResult) {
+        val uri = call.arguments.optional<String>("uri")
+        val maxAgeMs = call.arguments.optionalLong("maxAgeMs")
+        if (uri == null || maxAgeMs == null) {
+            result.error(ErrorCode.INVALID_ARGUMENT, "Missing uri or maxAgeMs", null)
+            return
+        }
+        val headers = castToStringMap(call.arguments["headers"] as Map<*, *>?)
+        AudioUrlCache.download(applicationContext, uri, headers, maxAgeMs) { file, error ->
+            if (!attached) return@download
+            if (file != null) {
+                result.success(mapOf("path" to file.path))
+            } else {
+                result.error(ErrorCode.GENERIC, error?.message ?: "Audio download failed", null)
+            }
         }
     }
 
