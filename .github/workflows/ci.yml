@@ -109,4 +109,15 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           working-directory: example
-          script: patrol test -d emulator-5554
+          # The emulator shuts down after the script, so logcat is saved inside it when the tests fail.
+          script: patrol test -d emulator-5554 || { mkdir -p build && adb logcat -d > build/logcat.txt; exit 1; }
+      - name: Upload logcat and test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-integration-logs
+          path: |
+            example/build/logcat.txt
+            example/build/app/reports/androidTests/
+            example/build/app/outputs/androidTest-results/
+          if-no-files-found: ignore
