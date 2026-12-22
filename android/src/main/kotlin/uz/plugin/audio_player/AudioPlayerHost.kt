@@ -154,8 +154,11 @@ internal class AudioPlayerHost(private val applicationContext: Context) {
             }
             "cacheAudio" -> cacheAudio(call, result)
             "clearAudioCache" -> {
-                AudioUrlCache.clear(applicationContext)
-                result.success(emptyMap<String, Any?>())
+                if (AudioUrlCache.clear(applicationContext)) {
+                    result.success(emptyMap<String, Any?>())
+                } else {
+                    result.error(ErrorCode.GENERIC, "Could not delete the audio cache", null)
+                }
             }
             else -> result.error(ErrorCode.UNIMPLEMENTED, "Unknown method ${call.method}", null)
         }
