@@ -27,9 +27,14 @@ Future<void> _sendTone(HttpRequest request) async {
 }
 
 void main() {
-  for (final path in ['/tone.wav', '/tone', '/tone.php?id=1']) {
+  // Patrol does not allow '/' in test names.
+  for (final (name, path) in [
+    ('an audio extension', '/tone.wav'),
+    ('no extension', '/tone'),
+    ('a wrong extension', '/tone.php?id=1'),
+  ]) {
     patrolTest(
-      'plays $path from the cache without the server',
+      'plays a URL with $name from the cache without the server',
       ($) => withPlayer($, (player) async {
         await AudioCache.clear();
         final (server, base) = await _serve(_sendTone);
