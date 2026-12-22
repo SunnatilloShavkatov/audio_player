@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "uz.plugin.audio_player"
-version = "1.4.0"
+version = "1.6.0"
 
 kotlin {
     compilerOptions {
@@ -31,7 +31,7 @@ android {
 }
 
 dependencies {
-    val exoplayerVersion = "1.11.1"
+    val exoplayerVersion = "1.11.2"
     implementation("androidx.media3:media3-exoplayer:$exoplayerVersion")
     implementation("androidx.media3:media3-exoplayer-dash:$exoplayerVersion")
     implementation("androidx.media3:media3-exoplayer-hls:$exoplayerVersion")

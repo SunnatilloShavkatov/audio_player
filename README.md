@@ -2,7 +2,7 @@
 
 A feature-rich, high-performance audio player plugin for Flutter. Play, loop, clip, and sequence audio from assets, local files and remote URLs in gapless playlists.
 
-[![pub package](https://img.shields.io/badge/pub-v1.4.0-blue.svg)](https://pub.dev/packages/audio_player)
+[![pub package](https://img.shields.io/badge/pub-v1.6.0-blue.svg)](https://pub.dev/packages/audio_player)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-android%20%7C%20ios%20%7C%20macos-lightgrey.svg)](https://github.com/SunnatilloShavkatov/audio_player)
 
@@ -12,7 +12,7 @@ A feature-rich, high-performance audio player plugin for Flutter. Play, loop, cl
 
 | Platform    | Supported | Engine                                       |
 |-------------|:---------:|----------------------------------------------|
-| **Android** |    ✅     | AndroidX Media3 (ExoPlayer 1.11.1) — API 24+ |
+| **Android** |    ✅     | AndroidX Media3 (ExoPlayer 1.11.2) — API 24+ |
 | **iOS**     |    ✅     | AVFoundation / AVPlayer — iOS 15.0+          |
 | **macOS**   |    ✅     | AVFoundation / AVPlayer — macOS 11.0+        |
 | **Web**     |    ❌     | *Currently not supported*                    |
@@ -45,7 +45,7 @@ Or add it to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  audio_player: ^1.5.0
+  audio_player: ^1.6.0
 ```
 
 ---
@@ -190,7 +190,12 @@ await player.setAudioSource(AudioSource.uri(uri, cache: true));
 player.play();
 ```
 
-`AudioCache.clear()` deletes every cached file.
+`AudioCache.clear()` cancels running cache downloads and deletes every cached file; call it when the user logs out.
+
+The cache is not encrypted, so do not use it for sensitive audio. Files are stored per URL and request headers
+(`User-Agent` excluded): pass `preload` the same headers as the source. A file may take up to 200 MB and the whole cache
+up to 500 MB; the oldest files that no player has loaded are removed first. Live streams, HTML/JSON/XML pages and
+HLS/DASH manifests are not cached: such a source plays from the network, and `preload` throws.
 
 ---
 

@@ -30,6 +30,9 @@ import uz.plugin.audio_player.models.mapGet
 internal class AudioSourceDecoder(private val context: Context) {
     private val mediaSources = HashMap<String, MediaSource>()
 
+    /** The [AudioUrlCache] file each source plays, by source id. */
+    private val cachedFiles = HashMap<String, String>()
+
     // Shared by every source that does not customise its headers or extractor
     // options, so large playlists do not allocate one factory per item.
     private val defaultDataSourceFactory: DataSource.Factory by lazy { createDataSourceFactory(null) }
@@ -45,10 +48,16 @@ internal class AudioSourceDecoder(private val context: Context) {
         val usedIds = HashSet<String>()
         collectAudioSourceIds(json, usedIds)
         mediaSources.keys.retainAll(usedIds)
+        releaseCachedFiles { it !in usedIds }
     }
 
     fun clear() {
         mediaSources.clear()
+        releaseCachedFiles { true }
+    }
+
+    private fun releaseCachedFiles(unused: (String) -> Boolean) {
+        cachedFiles.keys.filter(unused).forEach { id -> cachedFiles.remove(id)?.let(AudioUrlCache::release) }
     }
 
     private fun getAudioSource(json: Any?): MediaSource {
@@ -119,7 +128,9 @@ internal class AudioSourceDecoder(private val context: Context) {
     private fun resolveProgressiveUri(map: Map<*, *>): Uri {
         val uri = map["uri"] as String
         val maxAgeMs = getLong(map["cacheMaxAgeMs"]) ?: return resolveUri(uri)
-        return AudioUrlCache.resolve(context, uri, castToStringMap(mapGet(map, "headers")), maxAgeMs)
+        return AudioUrlCache.resolve(context, uri, castToStringMap(mapGet(map, "headers")), maxAgeMs) { key ->
+            cachedFiles.put(map["id"] as String, key)?.let(AudioUrlCache::release)
+        }
     }
 
     private fun buildExtractorsFactory(options: Map<*, *>?): DefaultExtractorsFactory =

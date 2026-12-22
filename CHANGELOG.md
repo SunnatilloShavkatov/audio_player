@@ -1,3 +1,26 @@
+## 1.6.0
+
+### Fixed
+
+* iOS/macOS: a cached file whose URL has no audio extension (`/stream`, `/audio.php`) can be played. The extension now
+  comes from the file's content, not only from the URL.
+* The audio cache is bounded: 200 MB per file, 500 MB in total, oldest files removed first (never one that a player has
+  loaded). Live streams and HTML, JSON, XML or HLS/DASH manifest responses are no longer cached; `AudioCache.preload`
+  throws for them.
+* Android: up to 3 cache downloads run in parallel, and a slow one no longer blocks `AudioCache.clear()`.
+* `AudioCache.clear()` cancels running downloads, so none of them writes a file afterwards, and completes when the files
+  are deleted. A pending `preload` then throws.
+
+### Security
+
+* Cached files are kept per URL and request headers (`User-Agent` excluded), so audio fetched with one user's
+  credentials is not played for another. Files cached by 1.5.0 are not used and are downloaded again.
+* A failed background cache download no longer writes the URL, which may carry a signature or token, to the log.
+
+### Changed
+
+* Android: Media3 1.11.2.
+
 ## 1.5.0
 
 ### Added
