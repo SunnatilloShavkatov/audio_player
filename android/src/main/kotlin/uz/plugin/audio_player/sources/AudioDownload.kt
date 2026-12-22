@@ -16,9 +16,17 @@ internal class AudioDownload(
     @Volatile
     private var cancelled = false
 
+    @Volatile
+    private var connection: HttpURLConnection? = null
+
     /** Makes a running [run] fail without storing anything. */
     fun cancel() {
         cancelled = true
+    }
+
+    /** Ends a blocked read after [cancel]. Closes a socket, so it must not run on the main thread. */
+    fun disconnect() {
+        connection?.disconnect()
     }
 
     /** Downloads on the calling thread and returns the cached file. */
@@ -26,7 +34,9 @@ internal class AudioDownload(
         checkNotCancelled()
         val connection = URL(url).openConnection() as? HttpURLConnection
             ?: throw AudioCacheException("Only http and https audio can be cached")
+        this.connection = connection
         try {
+            checkNotCancelled()
             connection.connectTimeout = TIMEOUT_MS
             connection.readTimeout = TIMEOUT_MS
             connection.instanceFollowRedirects = true
@@ -51,6 +61,7 @@ internal class AudioDownload(
         if (NOT_AUDIO.any { it in type }) throw AudioCacheException("The response is not an audio file")
         val length = connection.contentLengthLong
         if (length > maxFileBytes) throw AudioCacheException(TOO_LARGE)
+        if (length > 0 && !store.hasRoom(length, key)) throw AudioCacheException(AudioCacheStore.FULL)
         // Icecast and Shoutcast radio never ends.
         val isRadio = connection.headerFields.keys.any { it?.startsWith("icy-", ignoreCase = true) == true }
         if (length < 0 && isRadio) throw AudioCacheException("Live streams are not cached")

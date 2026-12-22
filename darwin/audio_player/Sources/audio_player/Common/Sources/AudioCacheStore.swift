@@ -2,12 +2,17 @@ import CryptoKit
 import Foundation
 import UniformTypeIdentifiers
 
-/// The files of the audio cache in `directory`, kept under `maxTotalBytes`. Files handed out for playback
-/// (`markInUse`) are never evicted while the process lives: a player may open them again at any time. Main thread only.
+/// The files of the audio cache in `directory`, kept under `maxTotalBytes`. A file is never evicted while a source that
+/// plays it (`markInUse`) is alive: the player may open it again at any time. Main thread only.
 final class AudioCacheStore {
     private let directory: URL
     private let maxTotalBytes: Int64
-    private var inUse = Set<String>()
+    private var holders: [Holder] = []
+
+    private struct Holder {
+        let name: String
+        weak var source: AnyObject?
+    }
 
     init(directory: URL, maxTotalBytes: Int64) {
         self.directory = directory
@@ -34,13 +39,26 @@ final class AudioCacheStore {
     /// The cached file for `key` when it exists and is younger than `maxAgeMs`, otherwise `nil`.
     func freshFile(_ key: String, maxAgeMs: Int64) -> URL? {
         files().first { file in
-            file.url.deletingPathExtension().lastPathComponent == key && file.size > 0
+            file.has(key) && file.size > 0
                 && Date().timeIntervalSince(file.modified) * 1000 < Double(maxAgeMs)
         }?.url
     }
 
-    func markInUse(_ file: URL) {
-        inUse.insert(file.lastPathComponent)
+    /// Keeps `file` from being evicted for as long as `source` is alive.
+    func markInUse(_ file: URL, by source: AnyObject) {
+        holders.removeAll { $0.source == nil }
+        holders.append(Holder(name: file.lastPathComponent, source: source))
+    }
+
+    /// Whether `bytes` more fit once every file that no source holds is evicted.
+    func hasRoom(_ bytes: Int64, key: String) -> Bool {
+        let inUse = namesInUse()
+        let held = files().filter { !$0.has(key) && inUse.contains($0.url.lastPathComponent) }
+        return held.reduce(bytes) { $0 + $1.size } <= maxTotalBytes
+    }
+
+    private func namesInUse() -> Set<String> {
+        Set(holders.filter { $0.source != nil }.map(\.name))
     }
 
     /// Moves the finished download at `location` into the cache, evicting the oldest files to make room.
@@ -52,14 +70,15 @@ final class AudioCacheStore {
         }
         let target = directory.appendingPathComponent("\(key).\(ext)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try makeRoom(size, key: key)
+        guard hasRoom(size, key: key) else { throw AudioCacheError.full }
+        makeRoom(size, key: key)
         if FileManager.default.fileExists(atPath: target.path) {
             _ = try FileManager.default.replaceItemAt(target, withItemAt: location)
         } else {
             try FileManager.default.moveItem(at: location, to: target)
         }
         // The expired copy may have had another extension.
-        for file in files() where file.url.deletingPathExtension().lastPathComponent == key {
+        for file in files() where file.has(key) {
             if file.url.lastPathComponent != target.lastPathComponent { try? FileManager.default.removeItem(at: file.url) }
         }
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: target.path)
@@ -67,7 +86,6 @@ final class AudioCacheStore {
     }
 
     func clear() throws {
-        inUse.removeAll()
         guard FileManager.default.fileExists(atPath: directory.path) else { return }
         try FileManager.default.removeItem(at: directory)
     }
@@ -76,6 +94,10 @@ final class AudioCacheStore {
         let url: URL
         let size: Int64
         let modified: Date
+
+        func has(_ key: String) -> Bool {
+            url.deletingPathExtension().lastPathComponent == key
+        }
     }
 
     private func files() -> [File] {
@@ -87,14 +109,14 @@ final class AudioCacheStore {
         }
     }
 
-    private func makeRoom(_ bytes: Int64, key: String) throws {
-        let others = files().filter { $0.url.deletingPathExtension().lastPathComponent != key }
+    private func makeRoom(_ bytes: Int64, key: String) {
+        let inUse = namesInUse()
+        let others = files().filter { !$0.has(key) }
         var total = others.reduce(bytes) { $0 + $1.size }
         let evictable = others.filter { !inUse.contains($0.url.lastPathComponent) }.sorted { $0.modified < $1.modified }
         for file in evictable where total > maxTotalBytes {
             if (try? FileManager.default.removeItem(at: file.url)) != nil { total -= file.size }
         }
-        guard total <= maxTotalBytes else { throw AudioCacheError.full }
     }
 
     /// AVPlayer picks the parser of a local file by its extension, which a URL may lack or have wrong (`.php`). The

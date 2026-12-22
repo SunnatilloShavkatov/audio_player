@@ -55,6 +55,9 @@ jobs:
           pub-cache-key: flutter-pub-:os:-:channel:-:version:-:arch:-${{ hashFiles('**/pubspec.yaml') }}
       - run: flutter build apk --debug
         working-directory: example
+      - name: Kotlin unit tests
+        run: ./gradlew :audio_player:testDebugUnitTest
+        working-directory: example/android
 
   ios:
     name: Build example iOS simulator app (Swift)

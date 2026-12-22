@@ -21,7 +21,9 @@ extension AudioPlayer {
             if type == "progressive", let maxAge = (data["cacheMaxAgeMs"] as? NSNumber)?.int64Value {
                 resolved = AudioUrlCache.shared.resolve(uri, headers: headers, maxAgeMs: maxAge)
             }
-            return UriAudioSource(id: id, uri: resolved, loadControl: loadControl, headers: headers, options: data["options"] as? [String: Any])
+            let source = UriAudioSource(id: id, uri: resolved, loadControl: loadControl, headers: headers, options: data["options"] as? [String: Any])
+            if resolved != uri { AudioUrlCache.shared.markInUse(resolved, by: source) }
+            return source
         case "concatenating":
             return ConcatenatingAudioSource(
                 id: id,

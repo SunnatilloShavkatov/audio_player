@@ -39,7 +39,6 @@ final class AudioUrlCache: NSObject, URLSessionDownloadDelegate {
     func resolve(_ url: String, headers: [String: String]?, maxAgeMs: Int64) -> String {
         guard Self.isHttp(url) else { return url }
         if let file = store.freshFile(AudioCacheStore.key(url, headers: headers), maxAgeMs: maxAgeMs) {
-            store.markInUse(file)
             return file.absoluteString
         }
         download(url, headers: headers, maxAgeMs: maxAgeMs) { _, error in
@@ -50,6 +49,11 @@ final class AudioUrlCache: NSObject, URLSessionDownloadDelegate {
             NSLog("AudioUrlCache: background cache failed: %@", reason)
         }
         return url
+    }
+
+    /// Keeps the cached file at `uri`, if `resolve` returned one, for as long as `source` is alive.
+    func markInUse(_ uri: String, by source: AnyObject) {
+        if let file = URL(string: uri), file.isFileURL { store.markInUse(file, by: source) }
     }
 
     /// Makes sure a fresh copy of `url` is cached; `done` runs on the main thread with the file or the error.
@@ -122,6 +126,11 @@ final class AudioUrlCache: NSObject, URLSessionDownloadDelegate {
         guard let download = downloads[downloadTask.taskIdentifier], download.failure == nil else { return }
         do {
             try check(downloadTask.response, bytes: max(totalBytesWritten, totalBytesExpectedToWrite))
+            // On the first bytes only: this lists the cache directory.
+            if bytesWritten == totalBytesWritten, totalBytesExpectedToWrite > 0,
+               !store.hasRoom(totalBytesExpectedToWrite, key: download.key) {
+                throw AudioCacheError.full
+            }
         } catch {
             download.failure = error
             downloadTask.cancel()

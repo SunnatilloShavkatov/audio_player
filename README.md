@@ -2,7 +2,7 @@
 
 A feature-rich, high-performance audio player plugin for Flutter. Play, loop, clip, and sequence audio from assets, local files and remote URLs in gapless playlists.
 
-[![pub package](https://img.shields.io/badge/pub-v1.4.0-blue.svg)](https://pub.dev/packages/audio_player)
+[![pub package](https://img.shields.io/badge/pub-v1.6.0-blue.svg)](https://pub.dev/packages/audio_player)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-android%20%7C%20ios%20%7C%20macos-lightgrey.svg)](https://github.com/SunnatilloShavkatov/audio_player)
 
@@ -194,8 +194,8 @@ player.play();
 
 The cache is not encrypted, so do not use it for sensitive audio. Files are stored per URL and request headers
 (`User-Agent` excluded): pass `preload` the same headers as the source. A file may take up to 200 MB and the whole cache
-up to 500 MB; the oldest files are removed first. Live streams, HTML/JSON/XML pages and HLS/DASH manifests are not
-cached: such a source plays from the network, and `preload` throws.
+up to 500 MB; the oldest files that no player has loaded are removed first. Live streams, HTML/JSON/XML pages and
+HLS/DASH manifests are not cached: such a source plays from the network, and `preload` throws.
 
 ---
 

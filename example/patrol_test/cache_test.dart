@@ -104,4 +104,34 @@ void main() {
     await AudioCache.clear();
     await preload;
   });
+
+  patrolTest('stalled downloads do not hold up new ones after clear', ($) async {
+    await pumpHost($);
+    await AudioCache.clear();
+    var stalled = 0;
+    final allStalled = Completer<void>();
+    final (_, base) = await _serve((request) async {
+      if (request.uri.path == '/tone') {
+        await _sendTone(request);
+        return;
+      }
+      request.response
+        ..bufferOutput = false
+        ..contentLength = 1000
+        ..add(List<int>.filled(500, 1));
+      await request.response.flush();
+      if (++stalled == 3) {
+        allStalled.complete();
+      }
+    });
+    final preloads = [
+      for (final path in ['/1', '/2', '/3'])
+        expectLater(AudioCache.preload(base.resolve(path)), throwsA(isA<PlatformException>())),
+    ];
+    await allStalled.future.timeout(nativeTimeout);
+    await AudioCache.clear();
+    await Future.wait(preloads);
+    // Well under the 30 second network timeout of the stalled downloads.
+    await AudioCache.preload(base.resolve('/tone')).timeout(const Duration(seconds: 5));
+  });
 }

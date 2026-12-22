@@ -4,9 +4,10 @@
 
 * iOS/macOS: a cached file whose URL has no audio extension (`/stream`, `/audio.php`) can be played. The extension now
   comes from the file's content, not only from the URL.
-* The audio cache is bounded: 200 MB per file, 500 MB in total, oldest files removed first. Live streams and HTML, JSON,
-  XML or HLS/DASH manifest responses are no longer cached; `AudioCache.preload` throws for them.
-* Android: a slow cache download no longer blocks the other downloads and `AudioCache.clear()`.
+* The audio cache is bounded: 200 MB per file, 500 MB in total, oldest files removed first (never one that a player has
+  loaded). Live streams and HTML, JSON, XML or HLS/DASH manifest responses are no longer cached; `AudioCache.preload`
+  throws for them.
+* Android: up to 3 cache downloads run in parallel, and a slow one no longer blocks `AudioCache.clear()`.
 * `AudioCache.clear()` cancels running downloads, so none of them writes a file afterwards, and completes when the files
   are deleted. A pending `preload` then throws.
 

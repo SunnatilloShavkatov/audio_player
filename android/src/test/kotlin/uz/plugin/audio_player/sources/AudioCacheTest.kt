@@ -126,7 +126,7 @@ class AudioCacheTest {
     @Test
     fun evictsTheOldestFileThatIsNotInUse() {
         val playing = put("playing", 40, ageMs = 3000)
-        store.markInUse(playing)
+        store.acquireFresh("playing", 60_000)
         val old = put("old", 40, ageMs = 2000)
         val new = put("new", 40)
         assertTrue(playing.exists())
@@ -135,10 +135,43 @@ class AudioCacheTest {
     }
 
     @Test
-    fun refusesAFileWhenEverythingElseIsInUse() {
+    fun aFullCacheKeepsItsFilesAndRecoversWhenThePlayerReleasesThem() {
         val playing = put("playing", 80)
-        store.markInUse(playing)
+        val idle = put("idle", 10)
+        repeat(2) { store.acquireFresh("playing", 60_000) }
         assertThrows(AudioCacheException::class.java) { put("new", 40) }
         assertTrue(playing.exists())
+        assertTrue(idle.exists())
+
+        store.release("playing")
+        assertThrows(AudioCacheException::class.java) { put("new", 40) }
+        store.release("playing")
+        assertTrue(put("new", 40).exists())
+        assertFalse(playing.exists())
+    }
+
+    @Test
+    fun aDownloadThatCannotFitIsRefusedBeforeItsBody() {
+        put("playing", 80)
+        store.acquireFresh("playing", 60_000)
+        // The body never comes: reading it would block until the timeout.
+        respond = {
+            it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 40\r\n\r\n".toByteArray())
+            it.getOutputStream().flush()
+            Thread.sleep(500)
+        }
+        val error = assertThrows(AudioCacheException::class.java) { download().run() }
+        assertEquals(AudioCacheStore.FULL, error.message)
+    }
+
+    @Test
+    fun clearEmptiesTheCacheAtOnceAndKeepsLaterFiles() {
+        put("old", 10)
+        assertTrue(store.clear())
+        assertNull(store.freshFile("old", 60_000))
+        val later = put("later", 10)
+        assertTrue(store.deleteTrash())
+        assertEquals(listOf("cache"), folder.root.list().orEmpty().toList())
+        assertTrue(later.exists())
     }
 }

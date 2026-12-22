@@ -5,7 +5,7 @@ part of '../audio_player.dart';
 /// the network. A file older than [maxAge] is downloaded again and replaces the old one.
 ///
 /// Files are kept per URL and request headers (`User-Agent` excluded), up to 200 MB each and 500 MB in total; the
-/// oldest are removed first. Live streams, web pages and HLS/DASH manifests are not cached. The files are not encrypted.
+/// oldest that no player has loaded are removed first. Live streams, web pages and HLS/DASH manifests are not cached. The files are not encrypted.
 ///
 /// ```dart
 /// final uri = Uri.parse('https://example.com/sound.mp3');
